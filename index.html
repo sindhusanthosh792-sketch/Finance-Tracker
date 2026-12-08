@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finora Pro | Smart Money Manager</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#">
+        <span class="brand-mark">F</span>
+        <span>finora<span class="brand-pro">PRO</span></span>
+      </a>
+
+      <p class="nav-label">WORKSPACE</p>
+      <nav>
+        <a class="nav-link active" href="#overview">▦ <span>Overview</span></a>
+        <a class="nav-link" href="#transactions">↕ <span>Transactions</span></a>
+        <a class="nav-link" href="#savings">◈ <span>Savings Goals</span></a>
+        <a class="nav-link" href="#reports">▤ <span>Reports</span></a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-tip">
+          <span class="tip-icon">✦</span>
+          <h3>Small steps,<br>big savings.</h3>
+          <p>Keep tracking. Keep growing.</p>
+        </div>
+        <button class="nav-link theme-button" id="theme-toggle">☾ <span>Toggle theme</span></button>
+        <p class="sidebar-foot">FINORA PRO · PERSONAL FINANCE</p>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">PERSONAL FINANCE DASHBOARD</p>
+          <h1>Good day, <span class="gradient-text">Money Manager.</span></h1>
+          <p class="subheading">A clear view of your money, all in one place.</p>
+        </div>
+        <div class="top-actions">
+          <span class="today-date" id="today-date"></span>
+          <button class="outline-button" id="export-csv">↓ Export CSV</button>
+        </div>
+      </header>
+
+      <section id="overview">
+        <div class="summary-grid">
+          <article class="summary-card balance-card">
+            <div class="card-top"><span>Available balance</span><span class="card-icon">◈</span></div>
+            <h2 id="balance">₹0.00</h2>
+            <p class="card-note">Your current financial position</p>
+            <div class="balance-decoration"></div>
+          </article>
+          <article class="summary-card">
+            <div class="card-top"><span>Total income</span><span class="small-icon income-icon">↗</span></div>
+            <h2 id="income">₹0.00</h2>
+            <p class="card-note">Money coming in</p>
+          </article>
+          <article class="summary-card">
+            <div class="card-top"><span>Total expenses</span><span class="small-icon expense-icon">↘</span></div>
+            <h2 id="expense">₹0.00</h2>
+            <p class="card-note">Money going out</p>
+          </article>
+          <article class="summary-card">
+            <div class="card-top"><span>Total savings</span><span class="small-icon savings-icon">✦</span></div>
+            <h2 id="total-savings">₹0.00</h2>
+            <p class="card-note">Across all your goals</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel transaction-form-panel">
+          <div class="panel-heading">
+            <div><p class="eyebrow">MONEY ACTIVITY</p><h2>Add transaction</h2></div>
+            <span class="heading-symbol">＋</span>
+          </div>
+
+          <form id="transaction-form">
+            <input type="hidden" id="transaction-id">
+            <label for="description">Description</label>
+            <input id="description" type="text" placeholder="e.g. Monthly salary" required maxlength="60">
+
+            <div class="form-row">
+              <div>
+                <label for="amount">Amount (₹)</label>
+                <input id="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required>
+              </div>
+              <div>
+                <label for="type">Type</label>
+                <select id="type">
+                  <option value="income">Income</option>
+                  <option value="expense">Expense</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div>
+                <label for="category">Category</label>
+                <select id="category">
+                  <option>Salary</option><option>Business</option><option>Freelance</option>
+                  <option>Food</option><option>Transport</option><option>Shopping</option>
+                  <option>Bills</option><option>Health</option><option>Education</option>
+                  <option>Entertainment</option><option>Other</option>
+                </select>
+              </div>
+              <div>
+                <label for="date">Date</label>
+                <input id="date" type="date" required>
+              </div>
+            </div>
+            <button class="primary-button full-button" id="save-transaction" type="submit">＋ Add transaction</button>
+            <button class="cancel-button full-button hidden" id="cancel-edit" type="button">Cancel editing</button>
+          </form>
+        </article>
+
+        <article class="panel chart-panel">
+          <div class="panel-heading">
+            <div><p class="eyebrow">YOUR CASH FLOW</p><h2>Income vs expenses</h2></div>
+            <span class="chart-period">All time</span>
+          </div>
+          <div class="chart-wrap"><canvas id="finance-chart"></canvas></div>
+          <div class="chart-legend">
+            <span><i class="legend-dot income-dot"></i> Income</span>
+            <span><i class="legend-dot expense-dot"></i> Expenses</span>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel transactions-panel" id="transactions">
+        <div class="panel-heading transactions-heading">
+          <div><p class="eyebrow">RECENT ACTIVITY</p><h2>Transactions</h2></div>
+          <div class="filters">
+            <input id="search" type="search" placeholder="Search transactions...">
+            <select id="filter-type">
+              <option value="all">All types</option>
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>DESCRIPTION</th><th>CATEGORY</th><th>DATE</th><th>TYPE</th><th>AMOUNT</th><th>ACTIONS</th></tr></thead>
+            <tbody id="transaction-list"></tbody>
+          </table>
+          <p class="empty-state" id="empty-transactions">No transactions yet. Add your first transaction above.</p>
+        </div>
+      </section>
+
+      <section class="savings-section" id="savings">
+        <div class="section-heading">
+          <div><p class="eyebrow">BUILD YOUR FUTURE</p><h2>Savings goals</h2><p class="subheading">Turn your plans into progress, one deposit at a time.</p></div>
+          <button class="primary-button" id="download-savings">↓ Download savings PDF</button>
+        </div>
+
+        <div class="savings-layout">
+          <article class="panel goal-form-panel">
+            <div class="panel-heading"><div><p class="eyebrow">NEW TARGET</p><h2>Create a goal</h2></div><span class="heading-symbol">✦</span></div>
+            <form id="goal-form">
+              <label for="goal-name">Goal name</label>
+              <input id="goal-name" type="text" placeholder="e.g. New laptop" maxlength="50" required>
+              <label for="goal-target">Target amount (₹)</label>
+              <input id="goal-target" type="number" min="1" step="0.01" placeholder="50000" required>
+              <label for="goal-saved">Already saved (₹)</label>
+              <input id="goal-saved" type="number" min="0" step="0.01" value="0">
+              <button class="primary-button full-button" type="submit">＋ Create savings goal</button>
+            </form>
+          </article>
+
+          <article class="panel goals-panel">
+            <div class="panel-heading"><div><p class="eyebrow">YOUR MILESTONES</p><h2>Goal progress</h2></div><span class="goal-count" id="goal-count">0 goals</span></div>
+            <div id="goals-list" class="goals-list"></div>
+            <p class="empty-state" id="empty-goals">No savings goals yet. Create one to get started.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel report-panel" id="reports">
+        <div><p class="eyebrow">YOUR FINANCIAL SNAPSHOT</p><h2>Stay informed. Stay in control.</h2><p class="subheading">Download your transactions or a dedicated savings report whenever you need it.</p></div>
+        <div class="report-actions">
+          <button class="outline-button" id="export-csv-bottom">↓ Download transactions CSV</button>
+          <button class="primary-button" id="download-savings-bottom">↓ Download savings PDF</button>
+        </div>
+      </section>
+
+      <footer>Made with care by <strong>FINORA PRO</strong> <span>· Your money, your momentum.</span></footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="script.js"></script>
+</body>
+</html>
